@@ -25,5 +25,8 @@ DROP TABLE IF EXISTS produto;
 
 CREATE TABLE produto (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome varchar(100) not null
+    nome varchar(100) not null,
+    preco decimal(10,2) null,
+    quantidade integer null,
+    marca varchar(100) null,
 );

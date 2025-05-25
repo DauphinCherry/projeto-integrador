@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>{% block title %} Cadastrar um novo produto {% endblock %}</h1>
+<h1>{% block title %} Nova compra {% endblock %}</h1>
 
 <form method="post">
     <div class="form-group">
@@ -20,7 +20,7 @@
                 <label for="produto_id">Produto:</label>
                 <select name="produto_id" class="form-control" required>
                     {% for produto in produtos %}
-                    <option value="{{ produto.id }}">{{ produto.nome }}</option>
+                    <option value="{{ produto.id }}">{{ produto.nome }} - {{ produto.marca }}</option>
                     {% endfor %}
                 </select>
             </div>

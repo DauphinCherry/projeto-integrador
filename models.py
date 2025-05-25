@@ -42,3 +42,4 @@ class CompraProduto(db.Model):
 
     compra = db.relationship('Compra', backref=db.backref('compra_produtos', lazy=True))
     produto = db.relationship('Produto', backref=db.backref('compra_produtos', lazy=True))
+    

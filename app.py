@@ -1,7 +1,9 @@
 from flask import Flask, render_template, request, url_for, flash, redirect
-from werkzeug.exceptions import abort
-from models import db, Fornecedor, Produto, Compra, CompraProduto
-from datetime import datetime
+from models import db, Fornecedor, Produto, CompraProduto
+from services.Produto.produto_services import *
+from services.Fornecedor.fornecedor_services import *
+from services.Compra.compra_produtos import *
+from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your secret key'
@@ -10,10 +12,41 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
-
 @app.route('/')
 def index():
-    return render_template("index.html")
+    compras = CompraProduto.query.all()
+    return render_template("index.html", compras=compras)
+
+@app.route('/<int:id>/delete', methods=('POST',))
+def del_inventario(id):
+    compra = CompraProduto.query.get(id)
+
+    db.session.delete(compra)
+    db.session.commit()
+
+    flash('Removido com sucesso!',"success")
+    return redirect(url_for('index'))
+
+@app.route('/<int:id>/compra', methods=('GET', 'POST'))
+def edit_compra(id):
+    compra = CompraProduto.query.get(id)
+
+    if not compra:
+        flash("Compra não encontrada!", "danger")
+        return redirect(url_for('index'))
+    else:
+        if request.method == 'POST':
+            compra.quantidade = request.form['Nova quantidade']
+            if int (compra.quantidade) <= 0 :  
+                flash("Quantidade deve ser maior que zero!", "danger")
+                return render_template('edit_inventario.html', compra=compra)
+
+            db.session.add(compra)
+            db.session.commit()
+
+            flash('Quantidade alterada com sucesso!','success')
+            return redirect(url_for('index'))
+        return render_template('edit_inventario.html', compra=compra)
 
 
 @app.route('/login')
@@ -21,10 +54,23 @@ def login():
     return render_template('login.html')
 
 
-@app.route('/list/produto', methods=('GET',))
+@app.route('/list/produto', methods=('GET', 'POST'))
 def list_produto():
-    produtos = Produto.query.all()
-    return render_template("list_produto.html", produtos=produtos)
+    if request.method == 'GET':
+        produtos = Produto.query.all()
+        return render_template("list_produto.html", produtos=produtos)
+    else:
+        nome = request.form['produto']
+        if not nome:
+            flash("Informe pelo menos um critério de pesquisa!", "danger")
+            return redirect(url_for('list_produto'))
+
+        produtos = filtrar_produto(nome)
+        
+        if not produtos:
+            flash("Nenhum produto encontrado com os critérios informados.", "warning")
+
+        return render_template("list_produto.html", produtos=produtos)
 
 
 @app.route('/produto', methods=('GET', 'POST'))
@@ -35,10 +81,15 @@ def new_produto():
 
         produto = Produto(nome=nome, marca=marca)
 
+        if produto_existe(nome, marca):
+            flash("Produto já cadastrado!", "danger")
+            return redirect(url_for('list_produto'))
+
         db.session.add(produto)
         db.session.commit()
+        flash("Produto adicionado com sucesso!", "success")
         return redirect(url_for('list_produto'))
-
+        
     return render_template('new_produto.html')
 
 
@@ -74,10 +125,23 @@ def del_produto(id):
     return redirect(url_for('list_produto'))
 
 
-@app.route('/list/fornecedor', methods=('GET',))
+@app.route('/list/fornecedor', methods=('GET', 'POST'))
 def list_fornecedor():
-    fornecedores = Fornecedor.query.all()
-    return render_template("list_fornecedor.html", fornecedores=fornecedores)
+    if request.method == 'GET': 
+        fornecedores = Fornecedor.query.all()       
+        return render_template("list_fornecedor.html", fornecedores=fornecedores)
+    else:
+        nome = request.form['fornecedor']
+        if not nome:
+            flash("Informe pelo menos um critério de pesquisa!", "danger")
+            return redirect(url_for('list_fornecedor'))
+
+        fornecedores = filtrar_fornecedor(nome)
+        
+        if not fornecedores:
+            flash("Nenhum produto encontrado com os critérios informados.", "warning")
+
+        return render_template("list_fornecedor.html", fornecedores=fornecedores)
 
 
 @app.route('/fornecedor', methods=('GET', 'POST'))
@@ -87,6 +151,10 @@ def new_fornecedor():
         endereco = request.form['endereco']
 
         fornecedor = Fornecedor(nome=nome, endereco=endereco)
+
+        if fornecedor_existe(nome, endereco):
+            flash("Fornecedor já cadastrado!", "danger")
+            return redirect(url_for('list_fornecedor'))
 
         db.session.add(fornecedor)
         db.session.commit()
@@ -132,27 +200,24 @@ def del_fornecedor(id):
 def cadastro_compra():
     fornecedores = Fornecedor.query.all()
     produtos = Produto.query.all()
-
+    
     if request.method == 'POST':
         fornecedor_id = request.form['fornecedor']
-        data_compra = datetime.now()
-        nova_compra = Compra(fornecedor_id=fornecedor_id, data=data_compra)
-        db.session.add(nova_compra)
-        db.session.commit()
-
         produtos_ids = request.form.getlist('produto_id')
         quantidades = request.form.getlist('quantidade')
         precos_unitarios = request.form.getlist('preco_unitario')
 
-        for produto_id, quantidade, preco_unitario in zip(produtos_ids, quantidades, precos_unitarios):
-            item_compra = CompraProduto(
-                compra_id=nova_compra.id,
-                produto_id=int(produto_id),
-                quantidade=int(quantidade),
-                preco_unitario=float(preco_unitario)
-            )
-            db.session.add(item_compra)
-        db.session.commit()
+        for quantidade, preco_unitario in zip(quantidades, precos_unitarios):
+            if int(quantidade) <= 0 or float(preco_unitario) <= 0:
+                flash("Quantidade e preço unitário devem ser maiores que zero!", "danger")
+                return render_template('cadastro_compra.html', fornecedores=fornecedores, produtos=produtos)
+
+        compra_produtos(fornecedor_id, produtos_ids, quantidades, precos_unitarios)
+        
         return redirect(url_for('index'))
 
     return render_template('cadastro_compra.html', fornecedores=fornecedores, produtos=produtos)
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
