@@ -25,6 +25,7 @@
                 <tr>
                     <th scope="col">Nome</th>
                     <th scope="col">Marca</th>
+                    <th scope="col">Categoria</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,6 +39,7 @@
                     <td>
                         {{ produto.marca }}
                     </td>
+                    <td>{{ categoria_nome(produto.categoria) }}</td>                  
                 </tr>
                 {% endfor %}
             </tbody>

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Lista de Residentes</h2>
+    <a href="{{ url_for('new_residente') }}" class="btn btn-primary mb-3">Novo Residente</a>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Idade</th>
+                <th>Contato de Emergência</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for residente in residentes %}
+            <tr>
+                <td>{{ residente.nome }}</td>
+                <td>{{ residente.idade }}</td>
+                <td>{{ residente.contato_emergencia }}</td>
+                <td>
+                    <a href="{{ url_for('edit_residente', id=residente.id) }}" class="btn btn-warning btn-sm">Editar</a>
+                    <form action="{{ url_for('delete_residente', id=residente.id) }}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Tem certeza que deseja excluir este residente?')">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

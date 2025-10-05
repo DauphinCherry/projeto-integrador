@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Editar Residente</h2>
+    <form method="post">
+        <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="nome" name="nome" value="{{ residente.nome }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="idade" class="form-label">Idade</label>
+            <input type="number" class="form-control" id="idade" name="idade" value="{{ residente.idade }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="contato_emergencia" class="form-label">Contato de Emergência</label>
+            <input type="text" class="form-control" id="contato_emergencia" name="contato_emergencia" value="{{ residente.contato_emergencia }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ url_for('list_residente') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from 'macros.html' import categoria_select, unidade_medida_select %}
 
 {% block content %}
 <h1>{% block title %} Cadastrar um novo produto {% endblock %}</h1>
@@ -7,17 +8,42 @@
     <div class="form-group">
         <label for="nome">Nome</label>
         <input type="text" name="nome"
-               placeholder="Nome" class="form-control"
+               placeholder="" class="form-control"
                value="{{ request.form['nome'] }}" required></input>
                <br>
         <label for="marca">Marca</label>
         <input type="text" name="marca"
-               placeholder="Marca" class="form-control"
+               placeholder="" class="form-control"
                value="{{ request.form['marca'] }}"></input>
+                <br>
+        <label for="categoria">Categoria</label>
+        {{ categoria_select(name='produto_id', include_empty=false, selected_value=request.form['produto_id']) }}
+        <br>
+        <label for="unidade_de_medida">Unidade de Medida</label>
+        {{ unidade_medida_select(name='unidade_medida', include_empty=false, selected_value=request.form['unidade_medida']) }}
     </div>
 
     <div class="form-group">
         <button type="submit" class="btn btn-primary">Enviar</button>
     </div>
 </form>
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+    var categoria = document.querySelector('select[name="produto_id"]:not(#unidade_de_medida)');
+    if (!categoria.value) {
+        e.preventDefault();
+        alert('Por favor, selecione uma categoria válida.');
+        categoria.focus();
+        return false;
+    }
+
+    var unidade_medida = document.querySelector('select[name="unidade_medida"]');
+    if (!unidade_medida.value) {
+        e.preventDefault();
+        alert('Por favor, selecione uma unidade de medida válida.');
+        unidade_de_medida.focus();
+        return false;
+    }
+});
+</script>
 {% endblock %}

@@ -1,3 +1,4 @@
+{% from 'macros.html' import categoria_nome, categoria_select %}
 <!doctype html>
 <html lang="en">
   <head>
@@ -12,7 +13,7 @@
   </head>
   <body>
     <nav class="navbar navbar-expand-md navbar-light bg-light">
-        <img class="mb-6" src="../static/assets/images/Logo.png" alt="" width="60" height="60">
+        <a href="{{ url_for('index')}}"><img class="mb-6" src="../static/assets/images/Logo.png" alt="" width="60" height="60"></a>
         <a class="navbar-brand" href="{{ url_for('index')}}">StockCare</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -23,13 +24,19 @@
                 <a class="nav-link" href="{{ url_for('index')}}" >Inventário</a>
             </li>
             <li class="nav-item">
+                <a class="nav-link" href="{{url_for('cadastro_compra')}}">Nova Compra</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{url_for('baixa_estoque')}}">Baixa de Estoque</a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="{{url_for('list_produto')}}">Produtos</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{url_for('list_fornecedor')}}">Fornecedores</a>
+                <a class="nav-link" href="{{url_for('list_residente')}}">Residentes</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{url_for('cadastro_compra')}}">Nova Compra</a>
+                <a class="nav-link" href="{{url_for('list_fornecedor')}}">Fornecedores</a>
             </li>
             </ul>
         </div>

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>{% block title %}Baixa de Estoque{% endblock %}</h1>
+
+<form method="post">
+    <div id="produtos-baixa">
+        <div class="produto-item mb-4">
+            <div class="p-3">
+                <div class="row">
+                        <div class="col-md-5">
+                            <label for="produto_id" class="form-label">Produto:</label>
+                            <select name="produto_id[]" class="form-control produto-select" required>
+                                <option value="">Selecione o produto</option>
+                                {% for compra in compras %}
+                                    <option value="{{ compra.produto.id }}" 
+                                            data-estoque="{{ compra.quantidade }}"
+                                            data-categoria="{{ compra.produto.categoria }}"
+                                            data-categoria-nome="{{ categoria_nome(compra.produto.categoria) }}">
+                                        {{ compra.produto.nome }} - {{ compra.produto.marca }} 
+                                        (Estoque: {{ compra.quantidade }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="quantidade" class="form-label">Quantidade:</label>
+                            <input type="number" name="quantidade[]" class="form-control quantidade-input" required min="1">
+                            <small class="text-muted estoque-disponivel"></small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Categoria:</label>
+                            <div class="form-control-plaintext categoria-display"></div>
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm remover-produto">
+                                <i class="fas fa-trash"></i> Remover
+                            </button>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <button type="button" class="btn btn-primary" onclick="adicionarProduto()">
+            <i class="fas fa-plus"></i> Adicionar Outro Produto
+        </button>
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-success">Confirmar Baixa</button>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar os campos do primeiro item
+    setupProdutoListeners(document.querySelector('.produto-item'));
+});
+
+function setupProdutoListeners(produtoItem) {
+    const select = produtoItem.querySelector('.produto-select');
+    const quantidadeInput = produtoItem.querySelector('.quantidade-input');
+    const estoqueDisponivel = produtoItem.querySelector('.estoque-disponivel');
+    const categoriaDisplay = produtoItem.querySelector('.categoria-display');
+    const removeButton = produtoItem.querySelector('.remover-produto');
+
+    select.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        const estoque = option.dataset.estoque;
+        const categoria = option.dataset.categoria;
+        
+        quantidadeInput.max = estoque;
+        estoqueDisponivel.textContent = `Estoque disponível: ${estoque}`;
+        categoriaDisplay.textContent = option.dataset.categoriaNome;
+    });
+
+    quantidadeInput.addEventListener('input', function() {
+        const max = parseInt(this.max);
+        const val = parseInt(this.value);
+        if (val > max) {
+            this.value = max;
+            alert('A quantidade não pode ser maior que o estoque disponível!');
+        }
+    });
+
+    if (removeButton) {
+        removeButton.addEventListener('click', function() {
+            const produtosDiv = document.getElementById('produtos-baixa');
+            if (produtosDiv.children.length > 1) {
+                produtoItem.remove();
+            } else {
+                alert('Você deve manter pelo menos um produto!');
+            }
+        });
+    }
+}
+
+function adicionarProduto() {
+    const produtosDiv = document.getElementById('produtos-baixa');
+    const novoProduto = produtosDiv.firstElementChild.cloneNode(true);
+    
+    // Limpar valores
+    const select = novoProduto.querySelector('.produto-select');
+    const quantidadeInput = novoProduto.querySelector('.quantidade-input');
+    const estoqueDisponivel = novoProduto.querySelector('.estoque-disponivel');
+    const categoriaDisplay = novoProduto.querySelector('.categoria-display');
+    
+    select.value = '';
+    quantidadeInput.value = '';
+    estoqueDisponivel.textContent = '';
+    categoriaDisplay.textContent = '';
+    
+    // Configurar listeners para o novo item
+    setupProdutoListeners(novoProduto);
+    
+    produtosDiv.appendChild(novoProduto);
+}
+</script>
+{% endblock %}

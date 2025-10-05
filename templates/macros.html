@@ -1,0 +1,57 @@
+{% macro categoria_nome(categoria_id) %}
+    {% if categoria_id == 1 %}
+        Alimento
+    {% elif categoria_id == 2 %}
+        Bebida
+    {% elif categoria_id == 3 %}
+        Limpeza
+    {% elif categoria_id == 4 %}
+        Higiene
+    {% elif categoria_id == 5 %}
+        Medicamento
+    {% else %}
+        Outro
+    {% endif %}
+{% endmacro %}
+
+{% macro categoria_select(name='categoria', id='categoria', selected_value='', include_empty=True) %}
+    <select name="{{ name }}" id="{{ id }}" class="form-control">
+        {% if include_empty %}
+            <option value="">Todas</option>
+        {% else %}
+            <option value="">Selecione uma categoria</option>
+        {% endif %}
+        <option value="1" {% if selected_value == '1' %}selected{% endif %}>Alimento</option>
+        <option value="2" {% if selected_value == '2' %}selected{% endif %}>Bebida</option>
+        <option value="3" {% if selected_value == '3' %}selected{% endif %}>Limpeza</option>
+        <option value="4" {% if selected_value == '4' %}selected{% endif %}>Higiene</option>
+        <option value="5" {% if selected_value == '5' %}selected{% endif %}>Medicamento</option>
+        <option value="6" {% if selected_value == '6' %}selected{% endif %}>Outro</option>
+    </select>
+{% endmacro %}
+
+{% macro unidade_medida_nome(unidade_id) %}
+    {% if unidade_id == 1 %}
+        Unidade
+    {% elif unidade_id == 2 %}
+        Litro
+    {% elif unidade_id == 3 %}
+        Kg
+    {% else %}
+        Outro
+    {% endif %}
+{% endmacro %}
+
+{% macro unidade_medida_select(name='unidade_medida', id='unidade_medida', selected_value='', include_empty=True) %}
+    <select name="{{ name }}" id="{{ id }}" class="form-control">
+        {% if include_empty %}
+            <option value="">Todas</option>
+        {% else %}
+            <option value="">Selecione uma unidade de medida</option>
+        {% endif %}
+        <option value="1" {% if selected_value == '1' %}selected{% endif %}>Unidade</option>
+        <option value="2" {% if selected_value == '2' %}selected{% endif %}>Litro</option>
+        <option value="3" {% if selected_value == '3' %}selected{% endif %}>Kg</option>
+        <option value="4" {% if selected_value == '4' %}selected{% endif %}>Outro</option>
+    </select>
+{% endmacro %}

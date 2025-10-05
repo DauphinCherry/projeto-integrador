@@ -3,14 +3,35 @@
 {% block content %}
   <h1>{% block title %} Inventário {% endblock %}</h1>
   <br>
+  <form method="post" class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label for="nome" class="form-label">Nome:</label>
+        <input type="text" name="nome" id="nome" class="form-control" value="{{ request.form['nome'] if request.form['nome'] else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label for="marca" class="form-label">Marca:</label>
+        <input type="text" name="marca" id="marca" class="form-control" value="{{ request.form['marca'] if request.form['marca'] else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label for="categoria" class="form-label">Categoria:</label>
+        {{ categoria_select(selected_value=request.form['categoria'] if request.form['categoria'] else '') }}
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary mr-2">Filtrar</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary ms-2">Limpar</a>
+      </div>
+    </div>
+  </form>
   <div class="table-responsive">
-    <table class="table table-bordered table-hover" style="table-layout: auto; width: auto;">
+    <table class="table table-bordered table-hover">
       <thead class="thead-light">
         <tr>
           <th scope="col">Nome</th>
           <th scope="col">Marca</th>
+          <th scope="col">Categoria</th>
           <th scope="col">Quantidade</th>
-          <th scope="col" class="text-nowrap" style="width: 1%;">Ação</th>
+          <th scope="col">Residente</th>
         </tr>
       </thead>
       <tbody>
@@ -18,18 +39,9 @@
         <tr>
           <td>{{ compra.produto.nome }}</td>
           <td>{{ compra.produto.marca }}</td>
+          <td>{{ categoria_nome(compra.produto.categoria) }}</td>
           <td>{{ compra.quantidade }}</td>
-          <td class="text-nowrap d-flex gap-1">
-            <form action="{{ url_for('edit_compra', id=compra.id) }}" method="GET" style="display: inline;">
-              <input type="submit" value="Alterar"
-                     class="btn btn-primary btn-sm mr-2">
-            </form>
-            <form action="{{ url_for('del_inventario', id=compra.id) }}" method="POST" style="display: inline;">
-              <input type="submit" value="Apagar"
-                     class="btn btn-danger btn-sm"
-                     onclick="return confirm('Você tem certeza que deseja apagar?')">
-            </form>
-          </td>
+          <td>{{ compra.residente.nome if compra.residente else "-" }}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -7,6 +7,7 @@
     <div class="form-group">
         <label for="fornecedor">Fornecedor:</label>
         <select id="fornecedor" name="fornecedor" class="form-control" required>
+            <option value="">Selecione um fornecedor</option>
             {% for fornecedor in fornecedores %}
             <option value="{{ fornecedor.id }}">{{ fornecedor.nome }}</option>
             {% endfor %}
@@ -18,9 +19,10 @@
         <div class="produto-item">
             <div class="form-group">
                 <label for="produto_id">Produto:</label>
-                <select name="produto_id" class="form-control" required>
+                <select name="produto_id" class="form-control produto-select" required>
+                    <option value="">Selecione um produto</option>
                     {% for produto in produtos %}
-                    <option value="{{ produto.id }}">{{ produto.nome }} - {{ produto.marca }}</option>
+                    <option value="{{ produto.id }}" data-categoria="{{ produto.categoria }}">{{ produto.nome }} - {{ produto.marca }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -31,6 +33,19 @@
             <div class="form-group">
                 <label for="preco_unitario">Preço Unitário:</label>
                 <input type="number" step="0.01" name="preco_unitario" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="data_validade">Data de Validade:</label>
+                <input type="date" name="data_validade" class="form-control data-validade">
+            </div>
+            <div class="form-group residente-select-group" style="display: none;">
+                <label for="residente_id">Residente:</label>
+                <select name="residente_id" class="form-control">
+                    <option value="">Selecione um residente</option>
+                    {% for residente in residentes %}
+                    <option value="{{ residente.id }}">{{ residente.nome }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <button type="button" class="btn btn-danger btn-sm ml-2" onclick="removerProduto(this)">Remover Item</button>
             <br>
@@ -57,7 +72,21 @@
 
         // Limpar os campos do novo produto
         novoProduto.querySelectorAll('input').forEach(input => input.value = '');
+        
+        // Adicionar event listener para o novo select
+        const select = novoProduto.querySelector('.produto-select');
+        // Remover evento anterior se existir
+        select.removeEventListener('change', verificarCategoria);
+        // Adicionar novo evento
+        select.addEventListener('change', function() {
+            console.log('Produto alterado:', this.options[this.selectedIndex].text);
+            verificarCategoria(this);
+        });
+        
         produtosDiv.appendChild(novoProduto);
+        
+        // Verificar estado inicial do novo select
+        verificarCategoria(select);
     }
 
     // Função para remover um produto da lista
@@ -70,6 +99,90 @@
             alert("Você deve manter pelo menos um produto!");
         }
     }
+
+    // Função para verificar a categoria do produto e ajustar a obrigatoriedade da data de validade e residente
+    function verificarCategoria(select) {
+        const produtoItem = select.closest('.produto-item');
+        console.log('ProdutoItem:', produtoItem);
+        
+        const dataValidadeInput = produtoItem.querySelector('.data-validade');
+        console.log('DataValidadeInput:', dataValidadeInput);
+        
+        const residenteSelect = produtoItem.querySelector('.residente-select-group');
+        console.log('ResidenteSelect:', residenteSelect);
+        
+        const option = select.options[select.selectedIndex];
+        const categoria = option.getAttribute('data-categoria');
+        console.log('Categoria do produto:', categoria);
+        
+        if (categoria === '5') { // 5 = Medicamento
+            console.log('É medicamento - mostrando campo de residente');
+            if (dataValidadeInput) {
+                dataValidadeInput.required = true;
+                dataValidadeInput.setAttribute('required', '');
+            }
+            if (residenteSelect) {
+                residenteSelect.style.display = 'block';
+                const residenteSelectInput = residenteSelect.querySelector('select');
+                if (residenteSelectInput) {
+                    residenteSelectInput.required = true;
+                }
+            }
+        } else {
+            console.log('Não é medicamento - escondendo campo de residente');
+            if (dataValidadeInput) {
+                dataValidadeInput.required = false;
+                dataValidadeInput.removeAttribute('required');
+            }
+            if (residenteSelect) {
+                residenteSelect.style.display = 'none';
+                const residenteSelectInput = residenteSelect.querySelector('select');
+                if (residenteSelectInput) {
+                    residenteSelectInput.required = false;
+                    residenteSelectInput.value = '';
+                }
+            }
+        }
+    }
+
+    // Verificar categoria ao carregar a página
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Página carregada - verificando produtos');
+        document.querySelectorAll('.produto-select').forEach(select => {
+            console.log('Verificando produto:', select.options[select.selectedIndex].text);
+            verificarCategoria(select);
+        });
+
+        // Adicionar validação ao enviar o formulário
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const fornecedor = document.getElementById('fornecedor');
+            if (!fornecedor.value) {
+                e.preventDefault();
+                alert('Por favor, selecione um fornecedor.');
+                fornecedor.focus();
+                return false;
+            }
+
+            const produtos = document.querySelectorAll('.produto-select');
+            for (let i = 0; i < produtos.length; i++) {
+                if (!produtos[i].value) {
+                    e.preventDefault();
+                    alert('Por favor, selecione um produto em todos os itens.');
+                    produtos[i].focus();
+                    return false;
+                }
+            }
+        });
+
+        // Adicionar listener para o select de produtos
+        document.querySelectorAll('.produto-select').forEach(select => {
+            select.addEventListener('change', function() {
+                verificarCategoria(this);
+            });
+            // Verificar estado inicial
+            verificarCategoria(select);
+        });
+    });
 </script>
 
 {% endblock %}

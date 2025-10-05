@@ -2,6 +2,12 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+class Residente(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(100), nullable=False)
+    idade = db.Column(db.Integer, nullable=False)
+    contato_emergencia = db.Column(db.String(100), nullable=False)
+
 
 #class Usuario(db.Model):
 #    id = db.Column(db.Integer, primary_key=True)
@@ -24,6 +30,7 @@ class Produto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(100), nullable=False)
     marca = db.Column(db.String(100), nullable=True)
+    categoria = db.Column(db.Integer, nullable=False)
 
 
 class Compra(db.Model):
@@ -39,7 +46,10 @@ class CompraProduto(db.Model):
     produto_id = db.Column(db.Integer, db.ForeignKey('produto.id'), nullable=False)
     quantidade = db.Column(db.Integer, nullable=False)
     preco_unitario = db.Column(db.Float, nullable=False)  ## Preço do produto no momento da compra
+    data_validade = db.Column(db.Date, nullable=True)  ## Data de validade para produtos que necessitam
+    residente_id = db.Column(db.Integer, db.ForeignKey('residente.id'), nullable=True)  ## Apenas para medicamentos
 
     compra = db.relationship('Compra', backref=db.backref('compra_produtos', lazy=True))
     produto = db.relationship('Produto', backref=db.backref('compra_produtos', lazy=True))
+    residente = db.relationship('Residente', backref=db.backref('compra_produtos', lazy=True))
     
